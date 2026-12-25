@@ -397,6 +397,8 @@ export class CacheManager<T = MemoryEntry> extends EventEmitter {
     this.cleanupInterval = setInterval(() => {
       this.cleanupExpired();
     }, 60000);
+    // Without this, a short command such as `memory list` never ends.
+    this.cleanupInterval.unref?.();
   }
 
   private cleanupExpired(): void {

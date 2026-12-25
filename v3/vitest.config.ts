@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 /**
  * V3 Claude-Flow Vitest Configuration
  *
@@ -15,7 +16,7 @@ export default defineConfig({
     environment: 'node',
 
     // Global test setup
-    setupFiles: ['./__tests__/setup.ts'],
+    setupFiles: [fileURLToPath(new URL('./__tests__/setup.ts', import.meta.url))],
 
     // Include patterns
     include: [

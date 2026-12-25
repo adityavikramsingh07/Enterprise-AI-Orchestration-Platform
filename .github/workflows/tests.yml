@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: v3/pnpm-lock.yaml
+
+      - name: Build from source
+        working-directory: v3
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -r build
+
+      - name: The command works and ends by itself
+        run: |
+          repo="$PWD"
+          cd "$(mktemp -d)"
+          ruflo() { timeout 60 node "$repo/bin/cli.js" "$@"; }
+          ruflo --version
+          ruflo memory init
+          ruflo memory store --key greeting --value "hello from source" --namespace test
+          ruflo memory list --namespace test | tee list.txt
+          grep greeting list.txt
+
+      - name: Tests
+        run: |
+          for part in shared security mcp neural claims codex testing guidance; do
+            echo "::group::$part"
+            (cd "v3/@claude-flow/$part" && npx vitest run --exclude '**/node_modules/**')
+            echo "::endgroup::"
+          done
